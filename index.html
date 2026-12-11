@@ -1,7 +1,29 @@
 <!doctype html><meta charset="utf-8"><title>go</title>
 <script>
-try {
-  var x = new URL(new URLSearchParams(location.search).get('u'));
-  if (x.protocol === 'https:' && x.hostname === 'live.aitracker.bot') location.replace(x.href);
-} catch (e) {}
+// Resolves ?u= without throwing when the parameter is missing or malformed.
+function resolveTarget(raw) {
+  if (!raw) return null;
+  try {
+    var x = new URL(raw);
+    if (x.protocol === 'https:' && x.hostname === 'live.aitracker.bot') return x.href;
+  } catch (e) {}
+  return null;
+}
+
+// Redirect only to a trusted target; otherwise leave the page in place and explain why.
+(function () {
+  var raw = new URLSearchParams(location.search).get('u');
+  var target = resolveTarget(raw);
+
+  if (target) {
+    location.replace(target);
+    return;
+  }
+
+  if (raw) {
+    var note = document.createElement('p');
+    note.textContent = 'This link is not allowed to redirect.';
+    document.body.appendChild(note);
+  }
+})();
 </script>
